@@ -125,7 +125,7 @@
 				{
 					"name": "catalog setup",
 					"request": {
-						"method": "GET",
+						"method": "PUT",
 						"header": [],
 						"url": {
 							"raw": "http://localhost:8080/api/catalog/setup/mysql",
@@ -293,5 +293,20 @@
 			},
 			"response": []
 		}
-	]
+	],
+	"auth": {
+		"type": "basic",
+		"basic": [
+			{
+				"key": "username",
+				"value": "{{dbaas_user}}",
+				"type": "string"
+			},
+			{
+				"key": "password",
+				"value": "{{dbaas_password}}",
+				"type": "string"
+			}
+		]
+	}
 }

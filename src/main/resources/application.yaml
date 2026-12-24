@@ -7,9 +7,15 @@ server:
 spring:
   datasource:
     url: jdbc:mysql://localhost:3306/test
-    username: root
-    password: root
+    username: ${DB_USER:dbaas}
+    password: ${DB_PASSWORD}
     
+# API users (HTTP Basic): "admin" manages the catalog, "user" only runs queries
+dbaas:
+  security:
+    admin-password: ${DBAAS_ADMIN_PASSWORD}
+    user-password: ${DBAAS_USER_PASSWORD}
+
 # DEBUG for development 
 logging:
   level:
@@ -31,7 +37,7 @@ management:
       enabled: true
   endpoint:
     health:
-      show-details: always
+      show-details: when-authorized
   endpoints:
     web:
       exposure:

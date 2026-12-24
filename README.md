@@ -21,9 +21,26 @@ It is an easy and fast way to create queries as a service for databases, special
 ## Build and run 
 
 ```
+$ export MYSQL_ROOT_PASSWORD=... DB_PASSWORD=... DBAAS_ADMIN_PASSWORD=... DBAAS_USER_PASSWORD=...
+$ docker compose up -d
 $ mvn clean 
 $ mvn spring-boot:run
 ```
+
+| Variable | Use |
+|---|---|
+| `MYSQL_ROOT_PASSWORD` | MySQL root, only used by the container |
+| `DB_PASSWORD` | MySQL user `dbaas`, used by the application (`DB_USER` changes the name) |
+| `DBAAS_ADMIN_PASSWORD` | API user `admin`: manages the catalog and runs queries |
+| `DBAAS_USER_PASSWORD` | API user `user`: only runs queries |
+
+The application does not start without the last three.
+
+In Postman, set the variables `dbaas_user` and `dbaas_password`.
+
+The `dbaas` MySQL user can only read the `test` database and change the catalog table. The SQL setup runs only when
+the `data` folder is empty. On an existing database, create the user and run the two `GRANT` lines of
+`sql/mysql-setup.sql` as root. To serve queries on another database, give it `SELECT` there.
 
 Browse http://localhost:8080/
 
@@ -42,7 +59,7 @@ Browse http://localhost:8080/
 Using service:
 
 ```
-$ curl -X POST localhost:8080/api/q -H 'Content-type:application/json' -d '{ "service": "s1","method":"m1","version": "v1" }'
+$ curl -u user:$DBAAS_USER_PASSWORD -X POST localhost:8080/api/q -H 'Content-type:application/json' -d '{ "service": "s1","method":"m1","version": "v1" }'
  
 [{"VERSION()":"10.6.4-MariaDB"}]
 

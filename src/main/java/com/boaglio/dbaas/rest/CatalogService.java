@@ -84,7 +84,7 @@ public class CatalogService {
         return "Invalid ID";
     }
 
-    @GetMapping("/setup/mysql")
+    @PutMapping("/setup/mysql")
     @ResponseBody
     public String setup() {
         log.info("Creating MySQL tables");

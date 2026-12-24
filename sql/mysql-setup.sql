@@ -19,4 +19,9 @@ INSERT INTO dbaas_catalog(service,method,version,full_sql) VALUES ('sample','sch
 INSERT INTO dbaas_catalog(service,method,version,full_sql) VALUES ('sample','tables','v1','select TABLE_SCHEMA ,TABLE_NAME, engine  FROM information_schema.TABLES order by 1,2');
 
 INSERT INTO dbaas_catalog(service,method,version,full_sql) VALUES ('sample','tables-by-schema','v1','select TABLE_SCHEMA ,TABLE_NAME, engine FROM information_schema.TABLES WHERE TABLE_SCHEMA=? order by 1,2');
- 
+
+-- Limited permissions for the application user (created by docker-compose.yml).
+-- It can read this database and change only the catalog.
+-- To serve queries on another database: GRANT SELECT ON other_database.* TO 'dbaas'@'%';
+GRANT SELECT ON test.* TO 'dbaas'@'%';
+GRANT CREATE, INSERT, UPDATE, DELETE ON test.dbaas_catalog TO 'dbaas'@'%';
