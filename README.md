@@ -10,7 +10,7 @@ It is an easy and fast way to create queries as a service for databases, special
 ## Features
 
 * Java 21 based
-* Spring Boot 3.4.1 based
+* Spring Boot 3.5.16 based
 * Swagger ready 
 * Simple API
 * Simple Unit test
