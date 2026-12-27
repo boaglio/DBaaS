@@ -15,7 +15,6 @@ import org.springframework.stereotype.Service;
 import com.boaglio.dbaas.domain.ServiceSQL;
 import com.boaglio.dbaas.exception.QueryException;
 import com.boaglio.dbaas.repo.ServiceSQLRepository;
-import com.google.gson.Gson;
 
 @Service
 public class ExecuteQueryService {
@@ -28,8 +27,8 @@ public class ExecuteQueryService {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
-    public String execute(final String service, final String method, final String version, final List<Object> params)
-            throws Exception {
+    public List<Map<String, Object>> execute(final String service, final String method, final String version,
+            final List<Object> params) throws Exception {
 
         List<Map<String, Object>> result = new ArrayList<Map<String, Object>>();
         String sql = "";
@@ -46,6 +45,8 @@ public class ExecuteQueryService {
                 } else {
                     result = jdbcTemplate.queryForList(sql);
                 }
+            } else {
+                throw new QueryException(MSG_QUERY_NOT_FOUND, sql);
             }
 
         } catch (EmptyResultDataAccessException err) {
@@ -62,7 +63,7 @@ public class ExecuteQueryService {
             throw queryException;
         }
 
-        return new Gson().toJson(result);
+        return result;
     }
 
 }
