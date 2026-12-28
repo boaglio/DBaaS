@@ -23,7 +23,8 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 /**
  * Regression tests for issue #1: services must answer with 200 on success,
- * 204 when a query returns no rows, and 500 on errors.
+ * 404 when no rows or target resource is found, 400 when a required ID is missing,
+ * and 500 on execution errors.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -61,10 +62,10 @@ class StatusCodeTests {
     }
 
     @Test
-    void emptyCatalogReturnsNoContent() throws Exception {
-        mvc.perform(get("/api/catalog/all").with(ADMIN)).andExpect(status().isNoContent())
+    void emptyCatalogReturnsNotFound() throws Exception {
+        mvc.perform(get("/api/catalog/all").with(ADMIN)).andExpect(status().isNotFound())
                 .andExpect(content().string(""));
-        mvc.perform(get("/api/catalog/q/sample").with(ADMIN)).andExpect(status().isNoContent())
+        mvc.perform(get("/api/catalog/q/sample").with(ADMIN)).andExpect(status().isNotFound())
                 .andExpect(content().string(""));
     }
 
@@ -74,7 +75,7 @@ class StatusCodeTests {
 
         mvc.perform(get("/api/catalog/q/m1").with(ADMIN)).andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].method").value("m1"));
-        mvc.perform(get("/api/catalog/q/does-not-exist").with(ADMIN)).andExpect(status().isNoContent());
+        mvc.perform(get("/api/catalog/q/does-not-exist").with(ADMIN)).andExpect(status().isNotFound());
     }
 
     @Test
@@ -89,19 +90,19 @@ class StatusCodeTests {
 
         mvc.perform(delete("/api/catalog/sql/1").with(ADMIN)).andExpect(status().isOk())
                 .andExpect(content().string("Ok"));
-        mvc.perform(get("/api/catalog/all").with(ADMIN)).andExpect(status().isNoContent());
+        mvc.perform(get("/api/catalog/all").with(ADMIN)).andExpect(status().isNotFound());
     }
 
     @Test
-    void catalogWritesReturnServerErrorOnFailure() throws Exception {
+    void catalogWritesReturnClientErrorOnInvalidId() throws Exception {
         mvc.perform(put("/api/catalog/sql").with(ADMIN).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"id\":999,\"service\":\"s1\",\"method\":\"m1\",\"version\":\"v1\",\"sql\":\"select 1\"}"))
-                .andExpect(status().isInternalServerError()).andExpect(content().string("Invalid ID"));
-        mvc.perform(delete("/api/catalog/sql/999").with(ADMIN)).andExpect(status().isInternalServerError())
+                .andExpect(status().isNotFound()).andExpect(content().string("Invalid ID"));
+        mvc.perform(delete("/api/catalog/sql/999").with(ADMIN)).andExpect(status().isNotFound())
                 .andExpect(content().string("Invalid ID"));
         mvc.perform(put("/api/catalog/sql").with(ADMIN).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"service\":\"s1\",\"method\":\"m1\",\"version\":\"v1\",\"sql\":\"select 1\"}"))
-                .andExpect(status().isInternalServerError()).andExpect(content().string("Invalid ID"));
+                .andExpect(status().isBadRequest()).andExpect(content().string("Invalid ID"));
     }
 
     @Test
@@ -113,17 +114,17 @@ class StatusCodeTests {
     }
 
     @Test
-    void queryWithoutRowsReturnsNoContent() throws Exception {
+    void queryWithoutRowsReturnsNotFound() throws Exception {
         store(SQL_WITHOUT_ROWS);
 
         mvc.perform(post("/api/q").with(USER).contentType(MediaType.APPLICATION_JSON).content(query("empty")))
-                .andExpect(status().isNoContent()).andExpect(content().string(""));
+                .andExpect(status().isNotFound()).andExpect(content().string(""));
     }
 
     @Test
-    void unknownQueryReturnsServerError() throws Exception {
+    void unknownQueryReturnsNotFound() throws Exception {
         mvc.perform(post("/api/q").with(USER).contentType(MediaType.APPLICATION_JSON).content(query("missing")))
-                .andExpect(status().isInternalServerError())
+                .andExpect(status().isNotFound())
                 .andExpect(content().string(containsString("\"exception\":\"Query not found\"")));
     }
 

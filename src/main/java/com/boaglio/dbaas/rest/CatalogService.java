@@ -41,7 +41,7 @@ public class CatalogService {
     public ResponseEntity<List<ServiceSQL>> getAllSQL() {
         List<ServiceSQL> all = (ArrayList<ServiceSQL>) repository.findAll();
         if (all.isEmpty()) {
-            return ResponseEntity.noContent().build();
+            return ResponseEntity.notFound().build();
         }
         return ResponseEntity.ok(all);
     }
@@ -52,7 +52,7 @@ public class CatalogService {
         List<ServiceSQL> result = repository.findByServiceContainsOrMethodContainsOrVersionContains(query, query,
                 query);
         if (result.isEmpty()) {
-            return ResponseEntity.noContent().build();
+            return ResponseEntity.notFound().build();
         }
         return ResponseEntity.ok(result);
     }
@@ -71,27 +71,29 @@ public class CatalogService {
     @PutMapping("/sql")
     public ResponseEntity<String> updateSQL(@RequestBody ServiceSQL servicesql) {
 
-        if (servicesql.id() != null) {
-            Optional<ServiceSQL> storedOpt = repository.findById(servicesql.id());
-            if (storedOpt.isPresent()) {
-                repository.save(servicesql);
-                return ResponseEntity.ok("Ok");
-            }
+        if (servicesql.id() == null) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid ID");
         }
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Invalid ID");
+        Optional<ServiceSQL> storedOpt = repository.findById(servicesql.id());
+        if (storedOpt.isPresent()) {
+            repository.save(servicesql);
+            return ResponseEntity.ok("Ok");
+        }
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Invalid ID");
     }
 
     @DeleteMapping("/sql/{id}")
     public ResponseEntity<String> deleteSQL(@PathVariable("id") Long id) {
 
-        if (id != null) {
-            Optional<ServiceSQL> storedOpt = repository.findById(id);
-            if (storedOpt.isPresent()) {
-                repository.deleteById(id);
-                return ResponseEntity.ok("Ok");
-            }
+        if (id == null) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid ID");
         }
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Invalid ID");
+        Optional<ServiceSQL> storedOpt = repository.findById(id);
+        if (storedOpt.isPresent()) {
+            repository.deleteById(id);
+            return ResponseEntity.ok("Ok");
+        }
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Invalid ID");
     }
 
     @PutMapping("/setup/mysql")

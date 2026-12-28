@@ -35,13 +35,16 @@ public class QueryService {
             List<Map<String, Object>> result = queryService.execute(sqlrequest.service(), sqlrequest.method(),
                     sqlrequest.version(), sqlrequest.params());
             if (result.isEmpty()) {
-                return ResponseEntity.noContent().build();
+                return ResponseEntity.notFound().build();
             }
             return ResponseEntity.ok(new Gson().toJson(result));
         } catch (Exception e) {
             Map<String, Object> serviceReturn = new HashMap<>();
             serviceReturn.put(PARAMETER_EXCEPTION, e.getMessage());
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new Gson().toJson(serviceReturn));
+            HttpStatus status = ExecuteQueryService.MSG_QUERY_NOT_FOUND.equals(e.getMessage())
+                    ? HttpStatus.NOT_FOUND
+                    : HttpStatus.INTERNAL_SERVER_ERROR;
+            return ResponseEntity.status(status).body(new Gson().toJson(serviceReturn));
         }
     }
 }

@@ -19,8 +19,8 @@ import com.boaglio.dbaas.repo.ServiceSQLRepository;
 @Service
 public class ExecuteQueryService {
 
-    static final String          MSG_QUERY_ERROR     = "Query error";
-    static final String          MSG_QUERY_NOT_FOUND = "Query not found";
+    public static final String   MSG_QUERY_ERROR     = "Query error";
+    public static final String   MSG_QUERY_NOT_FOUND = "Query not found";
     @Autowired
     private ServiceSQLRepository serviceSQLRepository;
 
@@ -49,6 +49,8 @@ public class ExecuteQueryService {
                 throw new QueryException(MSG_QUERY_NOT_FOUND, sql);
             }
 
+        } catch (QueryException err) {
+            throw err;
         } catch (EmptyResultDataAccessException err) {
             QueryException queryException = new QueryException(MSG_QUERY_NOT_FOUND, sql);
             throw queryException;
