@@ -7,6 +7,8 @@ import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -36,52 +38,62 @@ public class CatalogService {
 
     @GetMapping("/all")
     @ResponseBody
-    public List<ServiceSQL> getAllSQL() {
-        return (ArrayList<ServiceSQL>) repository.findAll();
+    public ResponseEntity<List<ServiceSQL>> getAllSQL() {
+        List<ServiceSQL> all = (ArrayList<ServiceSQL>) repository.findAll();
+        if (all.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(all);
     }
 
     @GetMapping("/q/{query}")
     @ResponseBody
-    public List<ServiceSQL> getByQuery(@PathVariable("query") String query) {
-        return (ArrayList<ServiceSQL>) repository.findByServiceContainsOrMethodContainsOrVersionContains(query, query,
+    public ResponseEntity<List<ServiceSQL>> getByQuery(@PathVariable("query") String query) {
+        List<ServiceSQL> result = repository.findByServiceContainsOrMethodContainsOrVersionContains(query, query,
                 query);
+        if (result.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(result);
     }
 
     @PostMapping("/sql")
-    public String newSQL(@RequestBody ServiceSQL servicesql) {
+    public ResponseEntity<String> newSQL(@RequestBody ServiceSQL servicesql) {
 
         ServiceSQL stored = repository.save(servicesql);
 
-        if (stored.id() != null)
-            return "Ok";
-        else
-            return "Error";
+        if (stored.id() != null) {
+            return ResponseEntity.ok("Ok");
+        }
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error");
     }
 
     @PutMapping("/sql")
-    public String updateSQL(@RequestBody ServiceSQL servicesql) {
+    public ResponseEntity<String> updateSQL(@RequestBody ServiceSQL servicesql) {
 
-        if (servicesql.id() != null) {
-            Optional<ServiceSQL> storedOpt = repository.findById(servicesql.id());
-            if (storedOpt.isPresent()) {
-                repository.save(servicesql);
-                return "Ok";
-            }
+        if (servicesql.id() == null) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid ID");
         }
-        return "Invalid ID";
+        Optional<ServiceSQL> storedOpt = repository.findById(servicesql.id());
+        if (storedOpt.isPresent()) {
+            repository.save(servicesql);
+            return ResponseEntity.ok("Ok");
+        }
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Invalid ID");
     }
 
     @DeleteMapping("/sql/{id}")
-    public String deleteSQL(@PathVariable("id") Long id) {
+    public ResponseEntity<String> deleteSQL(@PathVariable("id") Long id) {
 
-        if (id != null) {
-            Optional<ServiceSQL> storedOpt = repository.findById(id);
-            if (storedOpt.isPresent()) {
-                repository.deleteById(id);
-                return "Ok";
-            }
+        if (id == null) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid ID");
         }
-        return "Invalid ID";
+        Optional<ServiceSQL> storedOpt = repository.findById(id);
+        if (storedOpt.isPresent()) {
+            repository.deleteById(id);
+            return ResponseEntity.ok("Ok");
+        }
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Invalid ID");
     }
 
     @PutMapping("/setup/mysql")

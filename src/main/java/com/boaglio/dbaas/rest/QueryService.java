@@ -1,10 +1,14 @@
 package com.boaglio.dbaas.rest;
 
 import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
@@ -24,26 +28,23 @@ public class QueryService {
     private ExecuteQueryService queryService;
 
     @PostMapping("/api/q")
-    public String query(@RequestBody SQLRequest sqlrequest) {
+    public ResponseEntity<String> query(@RequestBody SQLRequest sqlrequest) {
 
         log.info("SQL request=" + sqlrequest);
-        var jsonService = "";
-
-        var serviceReturn = new HashMap<String, Object> ();
         try {
-            try {
-                jsonService = queryService.execute(sqlrequest.service(), sqlrequest.method(),
-                        sqlrequest.version(), sqlrequest.params());
-            } catch (Exception e) {
-                serviceReturn.put(PARAMETER_EXCEPTION, e.getMessage());
-                jsonService = new Gson().toJson(serviceReturn);
+            List<Map<String, Object>> result = queryService.execute(sqlrequest.service(), sqlrequest.method(),
+                    sqlrequest.version(), sqlrequest.params());
+            if (result.isEmpty()) {
+                return ResponseEntity.notFound().build();
             }
-
-        } catch (Exception err) {
-            serviceReturn.put(PARAMETER_EXCEPTION, "invalid request");
-            jsonService = new Gson().toJson(serviceReturn);
+            return ResponseEntity.ok(new Gson().toJson(result));
+        } catch (Exception e) {
+            Map<String, Object> serviceReturn = new HashMap<>();
+            serviceReturn.put(PARAMETER_EXCEPTION, e.getMessage());
+            HttpStatus status = ExecuteQueryService.MSG_QUERY_NOT_FOUND.equals(e.getMessage())
+                    ? HttpStatus.NOT_FOUND
+                    : HttpStatus.INTERNAL_SERVER_ERROR;
+            return ResponseEntity.status(status).body(new Gson().toJson(serviceReturn));
         }
-
-        return jsonService;
     }
 }
