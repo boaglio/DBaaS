@@ -56,14 +56,27 @@ Browse http://localhost:8080/
 
 ## Using
 
-Using service:
+[sql/mysql-setup.sql](sql/mysql-setup.sql) adds four queries to the `sample` service.
 
-```
-$ curl -u user:$DBAAS_USER_PASSWORD -X POST localhost:8080/api/q -H 'Content-type:application/json' -d '{ "service": "s1","method":"m1","version": "v1" }'
- 
-[{"VERSION()":"10.6.4-MariaDB"}]
+```sh
+# Show the database version
+curl -u "user:$DBAAS_USER_PASSWORD" http://localhost:8080/api/q -H 'Content-Type: application/json' \
+  -d '{"service":"sample","method":"catalog","version":"v1"}'
 
+# List schemas
+curl -u "user:$DBAAS_USER_PASSWORD" http://localhost:8080/api/q -H 'Content-Type: application/json' \
+  -d '{"service":"sample","method":"schemas","version":"v1"}'
+
+# List tables across all visible schemas
+curl -u "user:$DBAAS_USER_PASSWORD" http://localhost:8080/api/q -H 'Content-Type: application/json' \
+  -d '{"service":"sample","method":"tables","version":"v1"}'
+
+# List tables in the test schema
+curl -u "user:$DBAAS_USER_PASSWORD" http://localhost:8080/api/q -H 'Content-Type: application/json' \
+  -d '{"service":"sample","method":"tables-by-schema","version":"v1","params":["test"]}'
 ```
+
+For `tables-by-schema`, replace `test` in the `params` array with the schema name you want to query.
 
 # How to code this project
 
